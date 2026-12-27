@@ -1,0 +1,204 @@
+
+<!-- PART 8: INTERACTIVE VIRTUAL EXPERIMENT -->
+<section id="interactive-lab" class="course-section">
+  <h2>7. Interactive Virtual Experiment</h2>
+  <h3>Virtual Digital Forensics Laboratory</h3>
+  <p><strong>Case Study 9:</strong> Investigate the Digital Evidence</p>
+
+  <p>
+    You are a junior legal investigator assisting a lawyer
+    in an alleged online financial fraud case. Examine the
+    digital records and select the most appropriate legal response.
+  </p>
+
+  <p><strong>Learning Goal:</strong> Develop digital research,
+  legal reasoning, evidence evaluation and privacy awareness.
+  This activity is aligned with CO1, CO2 and CO3.</p>
+
+  <div id="lab">
+    <p id="progress">Investigation 1 of 4</p>
+    <h3 id="record-title">Record A: IP Address</h3>
+    <p id="scenario"></p>
+    <h4 id="question"></h4>
+    <div id="choices"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button id="next" disabled>Next Investigation</button>
+    <div id="result" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.course-section {
+  padding: 25px;
+  margin: 25px 0;
+  background: #f4f7fb;
+  border-radius: 12px;
+  color: #243247;
+}
+#lab {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px solid #d7e0ec;
+}
+#choices button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  margin: 9px 0;
+  border: 1px solid #b9c9dc;
+  border-radius: 7px;
+  background: #f7faff;
+  cursor: pointer;
+}
+#choices button:hover {
+  background: #e4efff;
+}
+#choices button:disabled {
+  cursor: default;
+  opacity: .8;
+}
+#next {
+  padding: 11px 20px;
+  background: #174b78;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#next:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+#feedback {
+  font-weight: bold;
+  margin: 15px 0;
+}
+#result {
+  margin-top: 15px;
+  font-weight: bold;
+}
+</style>
+
+<script>
+const cases = [
+ {
+  title: "Record A: IP Address",
+  scenario: "The IP address associated with the disputed transaction belongs to a university network shared by 300 students.",
+  question: "What should the lawyer conclude?",
+  options: [
+   "The accused is definitely guilty.",
+   "Further evidence is needed to identify the actual user.",
+   "All students are responsible."
+  ],
+  answer: 1,
+  explanation: "A shared IP address cannot independently identify an individual user. Further technical and supporting evidence is required."
+ },
+ {
+  title: "Record B: Banking Screenshot",
+  scenario: "A screenshot of a disputed banking transaction has been forwarded by an unknown person.",
+  question: "What should the lawyer examine?",
+  options: [
+   "Accept it as conclusive evidence.",
+   "Examine its source, authenticity and supporting transaction records.",
+   "Ignore all screenshots."
+  ],
+  answer: 1,
+  explanation: "The origin, integrity and authenticity of electronic records must be examined."
+ },
+ {
+  title: "Record C: AI-generated Judgment",
+  scenario: "An AI application cites a judicial judgment that cannot be located in an authentic legal database.",
+  question: "What should the lawyer do?",
+  options: [
+   "Use the citation without checking.",
+   "Verify it through authentic legal sources.",
+   "Assume the citation is genuine."
+  ],
+  answer: 1,
+  explanation: "AI-generated legal citations must be independently verified before being used."
+ },
+ {
+  title: "Record D: Privacy Concerns",
+  scenario: "The student's personal information may have been accessed without authorisation.",
+  question: "Which legal issue requires examination?",
+  options: [
+   "Only financial loss.",
+   "Privacy, data protection and legality of information collection.",
+   "Only computer hardware."
+  ],
+  answer: 1,
+  explanation: "The lawyer must examine applicable privacy protections and data protection requirements."
+ }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function displayCase() {
+ const c = cases[current];
+ answered = false;
+
+ document.getElementById("progress").textContent =
+   `Investigation ${current+1} of ${cases.length}`;
+ document.getElementById("record-title").textContent = c.title;
+ document.getElementById("scenario").textContent = c.scenario;
+ document.getElementById("question").textContent = c.question;
+ document.getElementById("feedback").textContent = "";
+ document.getElementById("next").disabled = true;
+ document.getElementById("next").textContent =
+   current === cases.length-1 ? "View Final Report" : "Next Investigation";
+
+ const choices = document.getElementById("choices");
+ choices.innerHTML = "";
+
+ c.options.forEach((option,index) => {
+  const button = document.createElement("button");
+  button.textContent = option;
+  button.addEventListener("click", () => selectAnswer(index));
+  choices.appendChild(button);
+ });
+}
+
+function selectAnswer(index) {
+ if (answered) return;
+ answered = true;
+
+ const c = cases[current];
+ const correct = index === c.answer;
+ if (correct) score++;
+
+ document.getElementById("feedback").textContent =
+   (correct ? "Correct! " : "Not quite. ") + c.explanation;
+
+ document.querySelectorAll("#choices button").forEach((button,i) => {
+  button.disabled = true;
+  if (i === c.answer) button.style.background = "#d8f2df";
+  else if (i === index) button.style.background = "#ffe1e1";
+ });
+
+ document.getElementById("next").disabled = false;
+}
+
+document.getElementById("next").addEventListener("click", () => {
+ if (current < cases.length-1) {
+  current++;
+  displayCase();
+ } else {
+  document.getElementById("lab").innerHTML = `
+   <h3>Investigation Completed!</h3>
+   <h2>Your Score: ${score} / 4</h2>
+   <p>You have completed all four digital evidence investigations.</p>
+   <p><strong>Final observation:</strong> The available simulated
+   records alone are insufficient to establish guilt. Further
+   technical examination, corroboration and legal verification
+   are necessary.</p>
+   <button onclick="location.reload()">Restart Experiment</button>
+  `;
+ }
+});
+
+displayCase();
+</script>
